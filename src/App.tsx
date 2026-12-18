@@ -39,12 +39,13 @@ const values: Values = { number: -1 };
 
 export default function App() {
     const [submitted, setSubmitted] = useState<Values | null>(null);
+    const initialValues = schema.parse(values);
     return (
         <Page>
             <Title>Пример формы</Title>
             <p>Введите текст и число.</p>
             <Formik
-                initialValues={values}
+                initialValues={initialValues}
                 validate={toFormikValidate(schema)}
                 onSubmit={(values) => setSubmitted(values)}
             >
