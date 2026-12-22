@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { toFormikValidate } from 'zod-formik-adapter';
 import { FormikTextField } from './components/FormikTextField';
 import { FormikNumberField } from './components/FormikNumberField';
+import { partialParse } from '~/lib';
 
 const Page = styled('main')({
     'maxWidth': 440,
@@ -37,9 +38,12 @@ const schema = z.object({
 type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
 
+type FormValues = Record<string, unknown>;
+
+const initialValues = partialParse(schema, values) as FormValues;
+
 export default function App() {
-    const [submitted, setSubmitted] = useState<Values | null>(null);
-    const initialValues = schema.parse(values);
+    const [submitted, setSubmitted] = useState<FormValues | null>(null);
     return (
         <Page>
             <Title>Пример формы</Title>
@@ -61,10 +65,10 @@ export default function App() {
                 <Result aria-label='Отправленные данные'>
                     <h2>Отправленные данные</h2>
                     <p>
-                        Текст: <strong>{submitted.text}</strong>
+                        Текст: <strong>{String(submitted.text ?? '')}</strong>
                     </p>
                     <p>
-                        Число: <strong>{submitted.number}</strong>
+                        Число: <strong>{String(submitted.number ?? '')}</strong>
                     </p>
                 </Result>
             )}
