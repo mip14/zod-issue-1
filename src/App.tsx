@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { toFormikValidate } from 'zod-formik-adapter';
 import { FormikTextField } from './components/FormikTextField';
 import { FormikNumberField } from './components/FormikNumberField';
+import { partialParse } from '~/lib';
 
 const Page = styled('main')({
     'maxWidth': 440,
@@ -37,39 +38,12 @@ const schema = z.object({
 type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
 
-type SchemaOutput = z.infer<typeof schema>;
+type FormValues = Record<string, unknown>;
 
-type PartialParsedValue<T extends z.ZodType> =
-    z.output<T> | z.input<T> | undefined;
-
-type PartialParsedValues = {
-    [K in keyof SchemaOutput]: PartialParsedValue<(typeof schema.shape)[K]>;
-};
-
-export const parseFieldsIndependently = (
-    inputValues: Values
-): PartialParsedValues => {
-    const fieldNames = Object.keys(schema.shape) as Array<keyof SchemaOutput>;
-
-    const parsedValues: PartialParsedValues = Object.fromEntries(
-        fieldNames.map((field) => [field, inputValues[field]])
-    ) as PartialParsedValues;
-
-    const parseField = <K extends keyof SchemaOutput>(field: K) => {
-        const result = schema.shape[field].safeParse(inputValues[field]);
-        if (result.success)
-            parsedValues[field] = result.data as PartialParsedValues[K];
-    };
-    fieldNames.forEach(parseField);
-
-    return parsedValues;
-};
-const initialValues = parseFieldsIndependently(values);
+const initialValues = partialParse(schema, values) as FormValues;
 
 export default function App() {
-    const [submitted, setSubmitted] = useState<PartialParsedValues | null>(
-        null
-    );
+    const [submitted, setSubmitted] = useState<FormValues | null>(null);
     return (
         <Page>
             <Title>Пример формы</Title>
@@ -91,10 +65,10 @@ export default function App() {
                 <Result aria-label='Отправленные данные'>
                     <h2>Отправленные данные</h2>
                     <p>
-                        Текст: <strong>{submitted.text}</strong>
+                        Текст: <strong>{String(submitted.text ?? '')}</strong>
                     </p>
                     <p>
-                        Число: <strong>{submitted.number}</strong>
+                        Число: <strong>{String(submitted.number ?? '')}</strong>
                     </p>
                 </Result>
             )}
