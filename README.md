@@ -1,3 +1,13 @@
+
+![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.4.2-646CFF?logo=vite&logoColor=white)
+![Formik](https://img.shields.io/badge/Formik-2.4.9-2563EB)
+![Zod](https://img.shields.io/badge/Zod-4.6.7-3068B7)
+![Zod Formik Adapter](https://img.shields.io/badge/Zod--Formik--Adapter-2.1.0-3068B7)
+![MUI](https://img.shields.io/badge/MUI-9.6.0-007FFF?logo=mui&logoColor=white)
+![Emotion](https://img.shields.io/badge/Emotion-11.14.0-DB7093)
+![Prettier](https://img.shields.io/badge/Prettier-3.10.2-F7B93E?logo=prettier&logoColor=black)
 # Тестовое задание для Frontend-разработчика
 
 ## Описание
@@ -9,15 +19,6 @@
 Она используется не только для валидации, но и для преобразования
 значений. Вам предстоит реализовать обработку данных, которые
 лишь частично соответствуют схеме.
-
-## Технологический стек
-
-- [React](https://react.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Formik](https://formik.org/)
-- [Zod](https://zod.dev/)
-- [zod-formik-adapter](https://github.com/robertLichtnow/zod-formik-adapter)
-- [Material UI](https://mui.com/)
 
 ## Постановка задачи
 
@@ -91,12 +92,22 @@ const schema = z.object({
    `default` и другие механизмы преобразования данных, а также
    существующий технологический стек.
 
-## Формат сдачи
+## Решение
 
-Пришлите ссылку на GitHub-репозиторий с выполненным заданием.
-Можно использовать форк текущего проекта.
+**Как работает механизм:**
+1. Функция `parseFieldsIndependently` получает список полей непосредственно из Zod-схемы.
+2. Для каждого поля отдельно вызывается `safeParse()`.
+3. При успешной проверке сохраняется преобразованное значение (`result.data`).
+4. При ошибке сохраняется исходное значение.
+5. В результате формируется объект, содержащий максимально возможное количество успешно обработанных значений.
 
-В README добавьте раздел «Решение», в котором кратко опишите:
+**Внесённые изменения:**
+- Реализована функция `parseFieldsIndependently` для независимой обработки полей.
+- Добавлены типы `PartialParsedValue` и `PartialParsedValues` с учётом входных и выходных типов Zod.
+- Добавлена автоматическая обработка полей на основе структуры схемы без ручного перечисления.
 
-- Как работает реализованный механизм.
-- Внесённые изменения и обоснование выбранного подхода.
+**Обоснование подхода:**
+- Независимая обработка не позволяет ошибке одного поля блокировать обработку остальных.
+- `safeParse()` позволяет обрабатывать ошибки валидации без выбрасывания исключений.
+- Использование `z.input` и `z.output` учитывает различия между исходными и преобразованными значениями.
+- Повторное использование существующих Zod-схем сохраняет их правила валидации и преобразования без дублирования логики.

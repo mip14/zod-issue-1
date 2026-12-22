@@ -37,9 +37,39 @@ const schema = z.object({
 type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
 
+type SchemaOutput = z.infer<typeof schema>;
+
+type PartialParsedValue<T extends z.ZodType> =
+    z.output<T> | z.input<T> | undefined;
+
+type PartialParsedValues = {
+    [K in keyof SchemaOutput]: PartialParsedValue<(typeof schema.shape)[K]>;
+};
+
+export const parseFieldsIndependently = (
+    inputValues: Values
+): PartialParsedValues => {
+    const fieldNames = Object.keys(schema.shape) as Array<keyof SchemaOutput>;
+
+    const parsedValues: PartialParsedValues = Object.fromEntries(
+        fieldNames.map((field) => [field, inputValues[field]])
+    ) as PartialParsedValues;
+
+    const parseField = <K extends keyof SchemaOutput>(field: K) => {
+        const result = schema.shape[field].safeParse(inputValues[field]);
+        if (result.success)
+            parsedValues[field] = result.data as PartialParsedValues[K];
+    };
+    fieldNames.forEach(parseField);
+
+    return parsedValues;
+};
+const initialValues = parseFieldsIndependently(values);
+
 export default function App() {
-    const [submitted, setSubmitted] = useState<Values | null>(null);
-    const initialValues = schema.parse(values);
+    const [submitted, setSubmitted] = useState<PartialParsedValues | null>(
+        null
+    );
     return (
         <Page>
             <Title>Пример формы</Title>
